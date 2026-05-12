@@ -117,21 +117,26 @@ Todos los hiperparámetros y rutas viven en `params.yaml`. Cambios en ese archiv
 ## 6. Decisiones técnicas clave
 
 - **Métrica principal: ROC-AUC.** En churn el costo de un falso negativo (cliente que se va sin retención) supera el de un falso positivo (campaña sobre alguien que no se iba). ROC-AUC es robusto a desbalance leve y permite elegir el umbral de decisión a posteriori según el costo de campaña.
-- **Validación cruzada estratificada 5-fold** durante la selección, **evaluación final sobre test holdout** que el modelo nunca ve durante CV.
+- **Validación cruzada estratificada 5-fold como criterio de selección.** El test holdout se reporta una sola vez al final como estimación honesta de performance fuera de muestra (no se usa para elegir el modelo).
 - `**class_weight='balanced'`** en logística y random forest para mitigar el desbalance del target.
 - **Pipeline integrado (`ColumnTransformer + modelo`)** serializado como una sola unidad → cualquier preprocesamiento queda atado al modelo, evitando skew train/serve cuando la API consuma el artefacto en el Parcial 2.
 - **MLflow + DVC** complementarios: MLflow trackea experimentos individuales y compara métricas/parámetros; DVC versiona el pipeline reproducible end-to-end (datos → modelo → métricas).
+- **MLflow Model Registry** activo: el ganador se registra como `churn_predictor v1` (componente 3 de MLOps del temario).
+- **Signature e input_example** registrados con cada modelo → la API del Parcial 2 obtiene validación de tipos automáticamente.
+- **Feature importance** del ganador exportado a `reports/figures/feature_importance.png` y `reports/feature_importance.json` para uso del equipo de marketing.
 
 ## 7. Resultados obtenidos
 
 Tras ejecutar `python -m scripts.train` con `random_state=42`:
 
 ```
+Dataset: 5000 filas × 16 columnas · duplicados=0 · target_balance={0: 0.66, 1: 0.34}
 [logistic_regression]  cv_auc=0.7660±0.0114  test_auc=0.7580  f1=0.6036  recall=0.732
 [random_forest]        cv_auc=0.7465±0.0106  test_auc=0.7380  f1=0.5832  recall=0.644
 [gradient_boosting]    cv_auc=0.7456±0.0087  test_auc=0.7445  f1=0.5316  recall=0.482
+Modelo registrado: churn_predictor v1 (run_id=...)
 
-Mejor modelo: logistic_regression (ROC-AUC=0.7580)
+Mejor modelo: logistic_regression (CV ROC-AUC=0.7660, test ROC-AUC=0.7580)
 Pipeline serializado en: models/model.joblib
 ```
 

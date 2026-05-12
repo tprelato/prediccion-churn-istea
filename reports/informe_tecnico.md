@@ -154,13 +154,36 @@ Valores efectivos obtenidos con `random_state=42` (también disponibles en `repo
 | Random Forest | 0.746 ± 0.011 | 0.738 | 0.687 | 0.533 | 0.644 | 0.583 |
 | Gradient Boosting | 0.746 ± 0.009 | 0.744 | **0.711** | **0.592** | 0.482 | 0.532 |
 
-→ **Modelo seleccionado: Logistic Regression** por el criterio definido (ROC-AUC en test).
+→ **Modelo seleccionado: Logistic Regression** por el criterio definido (ROC-AUC en validación cruzada). La logística también gana en CV (0.766) y en recall (0.732), criterio que privilegiamos por el costo asimétrico del problema.
+
+> **Nota metodológica.** La selección se hace por **CV mean** (no por test) para no usar el holdout en la selección. El valor de test del ganador se reporta una sola vez al final como estimación de performance fuera de muestra.
 
 Curva ROC y matriz de confusión del modelo ganador:
 
 ![ROC Logistic Regression](figures/roc_logistic_regression.png)
 
 ![Matriz de confusión Logistic Regression](figures/cm_logistic_regression.png)
+
+### 5.6 Interpretabilidad: ¿qué pesa más en la decisión?
+
+Los coeficientes del modelo ganador (en el espacio escalado/one-hot) **confirman cuantitativamente las hipótesis del EDA**:
+
+![Feature importance del modelo ganador](figures/feature_importance.png)
+
+| Top features | Coeficiente | Lectura de negocio |
+| --- | ---: | --- |
+| `contract_type_mensual` | +1.10 | El predictor más fuerte de churn. Los contratos mes-a-mes concentran fuga. |
+| `contract_type_bianual` | −1.00 | Protección casi simétrica: el compromiso a 2 años retiene. |
+| `internet_service_movil` | +0.67 | El servicio móvil eleva el riesgo de baja. |
+| `internet_service_fibra` | −0.55 | La fibra fideliza (mayor sticky-ness técnica). |
+| `tenure_months` | −0.36 | Más antigüedad → menos churn (lifecycle clásico). |
+| `support_tickets` | +0.26 | Cada ticket adicional aumenta el riesgo. |
+| `payment_method_efectivo` | +0.23 | El cliente que paga en efectivo rota más. |
+| `late_payments` | +0.20 | Atrasos como señal temprana de fuga. |
+
+**Implicancia para la campaña de retención:** los segmentos a priorizar son **clientes mes-a-mes + pocos meses + 1 ticket reciente + paga en efectivo** — perfectamente accionable desde marketing sin esperar al Parcial 2.
+
+El listado completo con coeficientes está en `reports/feature_importance.json`.
 
 ### 5.5 Interpretación
 
@@ -186,7 +209,7 @@ Curva ROC y matriz de confusión del modelo ganador:
 En la teoría se presentó MLflow como una herramienta para **Experimentar / Versionar / Desplegar / Monitorear**. En este parcial usamos los dos primeros:
 
 - **Experimentar** ✓ — comparar los tres modelos como runs separados dentro del experimento `churn-andeslink`, con sus parámetros, métricas y figuras logueados.
-- **Versionar** ✓ — cada run guarda el pipeline completo como artefacto (`mlflow.sklearn.log_model`). Permite recuperar la versión del modelo asociada a unos hiperparámetros dados.
+- **Versionar** ✓ — cada run guarda el pipeline completo como artefacto (`mlflow.sklearn.log_model`) **con `signature` e `input_example`** para validación de tipos al servir. El ganador se registra adicionalmente en **MLflow Model Registry** como `churn_predictor` (componente 3 de MLOps explícitamente).
 - **Desplegar** → Parcial 2 (FastAPI cargará el `.joblib` o invocará el modelo desde el tracking de MLflow).
 - **Monitorear** → Examen final (Prometheus + Grafana + Evidently).
 
@@ -218,7 +241,8 @@ Siguiendo los cuatro beneficios de MLflow que vimos en la clase:
 ## 9. Limitaciones y trabajo futuro
 
 - **Sin búsqueda de hiperparámetros**. Una iteración con `GridSearchCV` o `RandomizedSearchCV` sobre Gradient Boosting probablemente arañe 1-2 puntos extra de AUC.
-- **Sin análisis de importancia de features** en el informe (los modelos lo exponen; se puede agregar `feature_importances_` y SHAP).
 - **Dataset sintético**: cuando exista un dataset real de AndesLink, hay que reevaluar el modelo desde cero — esta versión es una prueba metodológica.
 - **Umbral de decisión** fijo en 0.5 para reportar precision/recall/F1. En producción debería elegirse por **curva precision-recall** según el costo de campaña.
+- **Estabilidad por seed**: la evaluación se hizo con un único `random_state=42`. Una corrida con 5 seeds y reporte de media±desvío daría más solidez.
 - **Sin pruebas pytest aún** — se incorporarán en el Parcial 2 junto a la API.
+- **Calibración de probabilidades**: la logística suele estar bien calibrada; si en el futuro gana un modelo basado en árboles, conviene aplicar `CalibratedClassifierCV` antes de usar la probabilidad como entrada de decisiones de negocio.
