@@ -1,0 +1,30 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+.venv/
+venv/
+env/
+
+# Notebooks checkpoints
+.ipynb_checkpoints/
+
+# MLflow tracking (pesado y local; las evidencias visuales van en reports/figures/)
+mlruns/
+mlartifacts/
+
+# Datos procesados intermedios (se regeneran con dvc repro)
+/data/processed/*
+!/data/processed/.gitkeep
+
+# OS / IDE
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# Conda
+*.conda
+*.tar.bz2
