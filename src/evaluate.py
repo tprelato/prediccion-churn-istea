@@ -68,3 +68,51 @@ def write_metrics_json(metrics: dict, out_path: Path) -> None:
     out_path.parent.mkdir(parents=True, exist_ok=True)
     with open(out_path, "w", encoding="utf-8") as f:
         json.dump(metrics, f, indent=2)
+
+
+def save_feature_importance(pipeline, out_path: Path, top_k: int = 15) -> list[dict]:
+    """Extrae importancia de features del Pipeline ganador.
+
+    Soporta dos casos:
+    - Modelos lineales (LogisticRegression): usa los coeficientes.
+    - Modelos basados en árboles (RandomForest, GradientBoosting): usa feature_importances_.
+
+    Devuelve la lista ordenada de (feature, importance) para loggear como artefacto
+    y dibuja un bar plot horizontal con los top_k.
+    """
+    preprocessor = pipeline.named_steps["preprocessor"]
+    model = pipeline.named_steps["model"]
+
+    feature_names = preprocessor.get_feature_names_out()
+
+    if hasattr(model, "coef_"):
+        importances = model.coef_[0]
+        kind = "coefficient"
+    elif hasattr(model, "feature_importances_"):
+        importances = model.feature_importances_
+        kind = "importance"
+    else:
+        return []
+
+    pairs = sorted(
+        zip(feature_names, importances),
+        key=lambda p: abs(p[1]),
+        reverse=True,
+    )
+    top = pairs[:top_k]
+
+    names = [p[0] for p in top][::-1]
+    values = [p[1] for p in top][::-1]
+    colors = ["#2a9d8f" if v >= 0 else "#e76f51" for v in values]
+
+    fig, ax = plt.subplots(figsize=(8, max(4, 0.35 * len(top))))
+    ax.barh(names, values, color=colors)
+    ax.axvline(0, color="black", linewidth=0.6)
+    ax.set_xlabel(kind.capitalize())
+    ax.set_title(f"Top {len(top)} features by |{kind}|")
+    fig.tight_layout()
+    out_path.parent.mkdir(parents=True, exist_ok=True)
+    fig.savefig(out_path, dpi=120)
+    plt.close(fig)
+
+    return [{"feature": n, kind: float(v)} for n, v in pairs]

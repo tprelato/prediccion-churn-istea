@@ -21,8 +21,8 @@ stages:
       size: 1165
     - path: src/evaluate.py
       hash: md5
-      md5: bc3936eff8feb72c966004b181e169bd
-      size: 2364
+      md5: 9f2fcbd29dff78a75981334e2f2ccc95
+      size: 3985
     - path: src/models.py
       hash: md5
       md5: f6ddb916f80c1f8595cd9a870be3aa3a
@@ -33,8 +33,8 @@ stages:
       size: 1402
     - path: src/train.py
       hash: md5
-      md5: bf538fcf83cc1a5018010e2a75519e96
-      size: 4371
+      md5: 474700e7bbcfc06e875f81e000b08745
+      size: 7257
     params:
       params.yaml:
         artifacts:
@@ -106,6 +106,10 @@ stages:
       hash: md5
       md5: a8c84239e89b6953f9d9ae28ed36f169
       size: 21495
+    - path: reports/figures/feature_importance.png
+      hash: md5
+      md5: a12223a81966f04f1a7155bb0ddb2cf2
+      size: 55519
     - path: reports/figures/roc_gradient_boosting.png
       hash: md5
       md5: a17a0585f93cd2fc2e5213e92139eaa0
@@ -120,5 +124,5 @@ stages:
       size: 29658
     - path: reports/metrics.json
       hash: md5
-      md5: e906683230ba84e677353bb6d3f24311
-      size: 1463
+      md5: f0e81bd6a9c98e341b8d1891f14b447e
+      size: 1958
