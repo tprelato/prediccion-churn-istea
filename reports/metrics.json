@@ -1,5 +1,6 @@
 {
   "best_model": "logistic_regression",
+  "selection_criterion": "cv_roc_auc_mean",
   "best_metrics": {
     "accuracy": 0.673,
     "precision": 0.51340206185567,
@@ -7,8 +8,7 @@
     "f1": 0.6036363636363636,
     "roc_auc": 0.758048128342246,
     "cv_roc_auc_mean": 0.766006297130289,
-    "cv_roc_auc_std": 0.011411928597242089,
-    "train_time_sec": 4.63458776473999
+    "cv_roc_auc_std": 0.011411928597242089
   },
   "all_results": [
     {
@@ -19,8 +19,7 @@
       "f1": 0.6036363636363636,
       "roc_auc": 0.758048128342246,
       "cv_roc_auc_mean": 0.766006297130289,
-      "cv_roc_auc_std": 0.011411928597242089,
-      "train_time_sec": 4.63458776473999
+      "cv_roc_auc_std": 0.011411928597242089
     },
     {
       "model": "random_forest",
@@ -30,8 +29,7 @@
       "f1": 0.5832223701731025,
       "roc_auc": 0.7380124777183601,
       "cv_roc_auc_mean": 0.7464736007193313,
-      "cv_roc_auc_std": 0.010593793514396791,
-      "train_time_sec": 4.870424270629883
+      "cv_roc_auc_std": 0.010593793514396791
     },
     {
       "model": "gradient_boosting",
@@ -41,8 +39,34 @@
       "f1": 0.5316045380875203,
       "roc_auc": 0.7445320855614973,
       "cv_roc_auc_mean": 0.7455796876471095,
-      "cv_roc_auc_std": 0.008660116817786853,
-      "train_time_sec": 2.9503464698791504
+      "cv_roc_auc_std": 0.008660116817786853
     }
-  ]
+  ],
+  "dataset_quality": {
+    "n_rows": 5000,
+    "n_cols": 16,
+    "missing_per_column": {
+      "tenure_months": 0,
+      "monthly_charge": 0,
+      "total_charges": 0,
+      "support_tickets": 0,
+      "late_payments": 0,
+      "avg_monthly_usage_gb": 0,
+      "contract_type": 0,
+      "payment_method": 0,
+      "internet_service": 0,
+      "has_streaming": 0,
+      "has_security_pack": 0,
+      "num_products": 0,
+      "region": 0,
+      "customer_age": 0,
+      "is_promo": 0,
+      "churn": 0
+    },
+    "duplicates": 0,
+    "target_balance": {
+      "0": 0.66,
+      "1": 0.34
+    }
+  }
 }

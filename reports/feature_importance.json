@@ -1,0 +1,106 @@
+[
+  {
+    "feature": "cat__contract_type_mensual",
+    "coefficient": 1.1011436381827315
+  },
+  {
+    "feature": "cat__contract_type_bianual",
+    "coefficient": -0.9978596498890576
+  },
+  {
+    "feature": "cat__internet_service_movil",
+    "coefficient": 0.6670014339970962
+  },
+  {
+    "feature": "cat__internet_service_fibra",
+    "coefficient": -0.5510108778764456
+  },
+  {
+    "feature": "num__tenure_months",
+    "coefficient": -0.3606487751348817
+  },
+  {
+    "feature": "cat__contract_type_anual",
+    "coefficient": -0.29335732879335547
+  },
+  {
+    "feature": "cat__internet_service_ninguno",
+    "coefficient": -0.2809646858602872
+  },
+  {
+    "feature": "num__support_tickets",
+    "coefficient": 0.2553531865757022
+  },
+  {
+    "feature": "cat__payment_method_efectivo",
+    "coefficient": 0.2258263120043916
+  },
+  {
+    "feature": "num__monthly_charge",
+    "coefficient": 0.2116466259487611
+  },
+  {
+    "feature": "num__late_payments",
+    "coefficient": 0.1973367809098226
+  },
+  {
+    "feature": "bin__is_promo",
+    "coefficient": 0.19609023684842403
+  },
+  {
+    "feature": "cat__payment_method_credito",
+    "coefficient": -0.19244188215898908
+  },
+  {
+    "feature": "cat__payment_method_transferencia",
+    "coefficient": -0.17134116868973748
+  },
+  {
+    "feature": "bin__has_security_pack",
+    "coefficient": -0.13611279689005287
+  },
+  {
+    "feature": "cat__region_norte",
+    "coefficient": -0.11859001339273995
+  },
+  {
+    "feature": "bin__has_streaming",
+    "coefficient": -0.08504862180288664
+  },
+  {
+    "feature": "num__total_charges",
+    "coefficient": -0.07342846451533358
+  },
+  {
+    "feature": "cat__payment_method_debito",
+    "coefficient": -0.05211660165534559
+  },
+  {
+    "feature": "num__avg_monthly_usage_gb",
+    "coefficient": -0.0457461300473959
+  },
+  {
+    "feature": "cat__region_centro",
+    "coefficient": -0.03692429097529005
+  },
+  {
+    "feature": "cat__region_sur",
+    "coefficient": -0.033220400641953904
+  },
+  {
+    "feature": "num__num_products",
+    "coefficient": -0.032808159752237234
+  },
+  {
+    "feature": "cat__internet_service_cable",
+    "coefficient": -0.02509921076004457
+  },
+  {
+    "feature": "num__customer_age",
+    "coefficient": -0.012318898485879425
+  },
+  {
+    "feature": "cat__region_oeste",
+    "coefficient": -0.0013386354896964842
+  }
+]
