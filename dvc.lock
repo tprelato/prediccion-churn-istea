@@ -1,0 +1,124 @@
+schema: '2.0'
+stages:
+  train:
+    cmd: python -m scripts.train
+    deps:
+    - path: data/raw/churn_sintetico.csv
+      hash: md5
+      md5: b8541379ed614873c48ec17bded142ac
+      size: 342760
+    - path: scripts/train.py
+      hash: md5
+      md5: 57522954703b83f4a56ff8fea808242d
+      size: 383
+    - path: src/config.py
+      hash: md5
+      md5: 22efcd6e7f47f4d1e65b6e37c26f34b9
+      size: 456
+    - path: src/data.py
+      hash: md5
+      md5: 03a1dd749e7551af15d8cac626f2234b
+      size: 1165
+    - path: src/evaluate.py
+      hash: md5
+      md5: bc3936eff8feb72c966004b181e169bd
+      size: 2364
+    - path: src/models.py
+      hash: md5
+      md5: f6ddb916f80c1f8595cd9a870be3aa3a
+      size: 1334
+    - path: src/preprocessing.py
+      hash: md5
+      md5: 195a5b3735c7e8a8c5a826ff006ea95b
+      size: 1402
+    - path: src/train.py
+      hash: md5
+      md5: bf538fcf83cc1a5018010e2a75519e96
+      size: 4371
+    params:
+      params.yaml:
+        artifacts:
+          model_path: models/model.joblib
+          preprocessor_path: models/preprocessor.joblib
+          metrics_path: reports/metrics.json
+        data:
+          raw_path: data/raw/churn_sintetico.csv
+          processed_dir: data/processed
+          target: churn
+          test_size: 0.2
+          random_state: 42
+        mlflow:
+          experiment_name: churn-andeslink
+          tracking_uri: file:./mlruns
+        preprocessing:
+          numeric_features:
+          - tenure_months
+          - monthly_charge
+          - total_charges
+          - support_tickets
+          - late_payments
+          - avg_monthly_usage_gb
+          - num_products
+          - customer_age
+          categorical_features:
+          - contract_type
+          - payment_method
+          - internet_service
+          - region
+          binary_features:
+          - has_streaming
+          - has_security_pack
+          - is_promo
+        training:
+          models_to_compare:
+          - logistic_regression
+          - random_forest
+          - gradient_boosting
+          cv_folds: 5
+          scoring: roc_auc
+          logistic_regression:
+            C: 1.0
+            max_iter: 1000
+            class_weight: balanced
+          random_forest:
+            n_estimators: 200
+            max_depth: 10
+            min_samples_split: 5
+            class_weight: balanced
+          gradient_boosting:
+            n_estimators: 200
+            max_depth: 3
+            learning_rate: 0.1
+    outs:
+    - path: models/model.joblib
+      hash: md5
+      md5: 90174c3e1cfac9cbd4e27b801368172d
+      size: 6282
+    - path: reports/figures/cm_gradient_boosting.png
+      hash: md5
+      md5: cfbea47b79ff47d515a7c715c671a724
+      size: 22790
+    - path: reports/figures/cm_logistic_regression.png
+      hash: md5
+      md5: 7ff6f04dd825b851b2973607b5bd6201
+      size: 21967
+    - path: reports/figures/cm_random_forest.png
+      hash: md5
+      md5: a8c84239e89b6953f9d9ae28ed36f169
+      size: 21495
+    - path: reports/figures/roc_gradient_boosting.png
+      hash: md5
+      md5: a17a0585f93cd2fc2e5213e92139eaa0
+      size: 30089
+    - path: reports/figures/roc_logistic_regression.png
+      hash: md5
+      md5: 679d519100d58e7201be649709589610
+      size: 30233
+    - path: reports/figures/roc_random_forest.png
+      hash: md5
+      md5: 80c1a794205faa711b8999cf85a1cf6f
+      size: 29658
+    - path: reports/metrics.json
+      hash: md5
+      md5: e906683230ba84e677353bb6d3f24311
+      size: 1463
