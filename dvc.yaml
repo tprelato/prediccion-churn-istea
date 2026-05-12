@@ -35,3 +35,5 @@ stages:
           cache: false
       - reports/figures/roc_gradient_boosting.png:
           cache: false
+      - reports/figures/feature_importance.png:
+          cache: false
