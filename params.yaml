@@ -1,0 +1,56 @@
+data:
+  raw_path: data/raw/churn_sintetico.csv
+  processed_dir: data/processed
+  target: churn
+  test_size: 0.2
+  random_state: 42
+
+preprocessing:
+  numeric_features:
+    - tenure_months
+    - monthly_charge
+    - total_charges
+    - support_tickets
+    - late_payments
+    - avg_monthly_usage_gb
+    - num_products
+    - customer_age
+  categorical_features:
+    - contract_type
+    - payment_method
+    - internet_service
+    - region
+  binary_features:
+    - has_streaming
+    - has_security_pack
+    - is_promo
+
+training:
+  models_to_compare:
+    - logistic_regression
+    - random_forest
+    - gradient_boosting
+  cv_folds: 5
+  scoring: roc_auc
+  logistic_regression:
+    C: 1.0
+    max_iter: 1000
+    class_weight: balanced
+  random_forest:
+    n_estimators: 200
+    max_depth: 10
+    min_samples_split: 5
+    class_weight: balanced
+  gradient_boosting:
+    n_estimators: 200
+    max_depth: 3
+    learning_rate: 0.1
+
+mlflow:
+  experiment_name: churn-andeslink
+  tracking_uri: file:./mlruns
+
+artifacts:
+  model_path: models/model.joblib
+  preprocessor_path: models/preprocessor.joblib
+  metrics_path: reports/metrics.json
