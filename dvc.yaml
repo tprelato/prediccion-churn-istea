@@ -1,0 +1,37 @@
+stages:
+  train:
+    cmd: python -m scripts.train
+    deps:
+      - data/raw/churn_sintetico.csv
+      - src/config.py
+      - src/data.py
+      - src/preprocessing.py
+      - src/models.py
+      - src/evaluate.py
+      - src/train.py
+      - scripts/train.py
+    params:
+      - data
+      - preprocessing
+      - training
+      - mlflow
+      - artifacts
+    outs:
+      - models/model.joblib:
+          cache: false
+    metrics:
+      - reports/metrics.json:
+          cache: false
+    plots:
+      - reports/figures/cm_logistic_regression.png:
+          cache: false
+      - reports/figures/cm_random_forest.png:
+          cache: false
+      - reports/figures/cm_gradient_boosting.png:
+          cache: false
+      - reports/figures/roc_logistic_regression.png:
+          cache: false
+      - reports/figures/roc_random_forest.png:
+          cache: false
+      - reports/figures/roc_gradient_boosting.png:
+          cache: false
