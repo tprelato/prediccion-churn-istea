@@ -1,0 +1,148 @@
+# AndesLink · Predicción de Customer Churn — Parcial 1 (Entrenamiento)
+
+Proyecto académico del Laboratorio de Minería de Datos (ISTEA). Implementa el ciclo de **entrenamiento de un modelo de clasificación binaria** para predecir el abandono voluntario de clientes de AndesLink Servicios Digitales S.A., con prácticas de MLOps locales (entornos reproducibles, tracking de experimentos con MLflow, versionado de pipeline con DVC, artefacto serializado listo para servir).
+
+> Esta entrega corresponde al **Primer Parcial** del proyecto integrador. Las etapas de API + GUI (Parcial 2) y monitoreo (Final) se construirán sobre estos artefactos.
+
+---
+
+## 1. Estructura del proyecto
+
+```
+proyecto_churn/
+├── data/
+│   ├── raw/                  # churn_sintetico.csv (entrada)
+│   └── processed/            # (reservado para outputs de pipeline)
+├── models/                   # model.joblib (artefacto final serializado)
+├── notebooks/
+│   └── 01_eda.ipynb          # Análisis exploratorio
+├── src/                      # Código fuente reutilizable
+│   ├── config.py             #   Carga de params.yaml
+│   ├── data.py               #   Lectura y split
+│   ├── preprocessing.py      #   ColumnTransformer (numéricas/categóricas/binarias)
+│   ├── models.py             #   Factory de modelos
+│   ├── evaluate.py           #   Métricas y figuras
+│   └── train.py              #   Orquestación: CV + fit + MLflow + serialización
+├── scripts/
+│   ├── train.py              # Entry point: entrenamiento
+│   └── predict_demo.py       # Entry point: carga el modelo y predice (criterio 8.3)
+├── reports/
+│   ├── figures/              # PNGs (EDA, confusion matrix, ROC)
+│   ├── metrics.json          # Métricas del mejor modelo + comparativa
+│   └── informe_tecnico.md    # Informe técnico del parcial
+├── tests/                    # Reservado para Parcial 2 (pytest)
+├── dvc.yaml                  # Pipeline DVC reproducible
+├── params.yaml               # Hiperparámetros y configuración
+├── environment.yml           # Entorno conda reproducible
+├── .gitignore
+├── .dvcignore
+└── README.md
+```
+
+## 2. Requisitos
+
+- Windows 10/11 (o Linux/macOS), Anaconda o Miniconda.
+- Visual Studio Code (recomendado).
+- Espacio en disco: ~500 MB para el entorno conda.
+
+## 3. Instalación
+
+```powershell
+# 1. Crear y activar el entorno
+conda env create -f environment.yml
+conda activate churn-mlops
+
+# 2. (Opcional) Verificar que el dataset está en su lugar
+ls data/raw/churn_sintetico.csv
+```
+
+Si ya tenías el entorno y querés actualizarlo:
+
+```powershell
+conda env update -f environment.yml --prune
+```
+
+## 4. Ejecución
+
+### 4.a Entrenamiento completo (camino principal)
+
+```powershell
+python -m scripts.train
+```
+
+Esto:
+
+1. Carga `data/raw/churn_sintetico.csv`.
+2. Hace split train/test estratificado (80/20, seed 42).
+3. Construye el pipeline `ColumnTransformer + modelo`.
+4. Entrena **tres modelos** comparándolos por ROC-AUC en CV 5-fold: `LogisticRegression`, `RandomForestClassifier`, `GradientBoostingClassifier`.
+5. Loggea **parámetros, métricas, figuras y el pipeline completo** en MLflow (carpeta `mlruns/`).
+6. Selecciona el mejor por ROC-AUC en test y lo serializa en `models/model.joblib`.
+7. Guarda métricas en `reports/metrics.json` y figuras en `reports/figures/`.
+
+### 4.b Reproducción vía DVC
+
+```powershell
+dvc init --no-scm                   # inicializar (una sola vez; --no-scm si no usás Git)
+dvc repro                           # ejecuta la etapa 'train' si cambiaron deps/params
+dvc metrics show                    # tabla de métricas finales
+dvc params diff                     # cambios de hiperparámetros desde la última corrida
+```
+
+### 4.c Verificar que el modelo serializado funciona (criterio de aceptación 8.3)
+
+```powershell
+python scripts/predict_demo.py
+```
+
+Carga `models/model.joblib` desde un proceso independiente y predice sobre dos clientes de ejemplo.
+
+### 4.d Explorar experimentos en MLflow UI
+
+```powershell
+mlflow ui --backend-store-uri file:./mlruns
+# abrir http://127.0.0.1:5000
+```
+
+### 4.e Notebook de EDA
+
+```powershell
+jupyter lab notebooks/01_eda.ipynb
+```
+
+## 5. Configuración
+
+Todos los hiperparámetros y rutas viven en `params.yaml`. Cambios en ese archivo son detectados automáticamente por DVC en la próxima `dvc repro`. **No hay rutas absolutas en el código** — todo se resuelve relativo al root del proyecto vía `src/config.py`.
+
+## 6. Decisiones técnicas clave
+
+- **Métrica principal: ROC-AUC.** En churn el costo de un falso negativo (cliente que se va sin retención) supera el de un falso positivo (campaña sobre alguien que no se iba). ROC-AUC es robusto a desbalance leve y permite elegir el umbral de decisión a posteriori según el costo de campaña.
+- **Validación cruzada estratificada 5-fold** durante la selección, **evaluación final sobre test holdout** que el modelo nunca ve durante CV.
+- `**class_weight='balanced'`** en logística y random forest para mitigar el desbalance del target.
+- **Pipeline integrado (`ColumnTransformer + modelo`)** serializado como una sola unidad → cualquier preprocesamiento queda atado al modelo, evitando skew train/serve cuando la API consuma el artefacto en el Parcial 2.
+- **MLflow + DVC** complementarios: MLflow trackea experimentos individuales y compara métricas/parámetros; DVC versiona el pipeline reproducible end-to-end (datos → modelo → métricas).
+
+## 7. Resultados obtenidos
+
+Tras ejecutar `python -m scripts.train` con `random_state=42`:
+
+```
+[logistic_regression]  cv_auc=0.7660±0.0114  test_auc=0.7580  f1=0.6036  recall=0.732
+[random_forest]        cv_auc=0.7465±0.0106  test_auc=0.7380  f1=0.5832  recall=0.644
+[gradient_boosting]    cv_auc=0.7456±0.0087  test_auc=0.7445  f1=0.5316  recall=0.482
+
+Mejor modelo: logistic_regression (ROC-AUC=0.7580)
+Pipeline serializado en: models/model.joblib
+```
+
+El detalle por modelo vive en `reports/metrics.json`; la interpretación y por qué la logística ganó están en `reports/informe_tecnico.md` (sección 5.5).
+
+## 8. Próximos pasos (fuera del Parcial 1)
+
+- **Parcial 2:** envolver el modelo en FastAPI, agregar GUI (Streamlit), pruebas pytest, Dockerfile y docker-compose.
+- **Final:** instrumentar métricas técnicas con Prometheus/Grafana y drift con Evidently.
+
+## 9. Equipo y créditos
+
+Alumno: Tiago Prelato  
+Materia: Laboratorio de Minería de Datos · ISTEA · Prof. Diego Mosquera.
