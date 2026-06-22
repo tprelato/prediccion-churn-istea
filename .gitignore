@@ -11,6 +11,9 @@ env/
 # Notebooks checkpoints
 .ipynb_checkpoints/
 
+# Pytest
+.pytest_cache/
+
 # MLflow tracking (pesado y local; las evidencias visuales van en reports/figures/)
 mlruns/
 mlartifacts/
