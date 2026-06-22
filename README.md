@@ -2,7 +2,9 @@
 
 Proyecto académico del Laboratorio de Minería de Datos (ISTEA). Implementa el ciclo de **entrenamiento de un modelo de clasificación binaria** para predecir el abandono voluntario de clientes de AndesLink Servicios Digitales S.A., con prácticas de MLOps locales (entornos reproducibles, tracking de experimentos con MLflow, versionado de pipeline con DVC, artefacto serializado listo para servir).
 
-> Esta entrega corresponde al **Primer Parcial** del proyecto integrador. Las etapas de API + GUI (Parcial 2) y monitoreo (Final) se construirán sobre estos artefactos.
+> El **Primer Parcial** (entrenamiento) y el **Segundo Parcial** (despliegue: API + GUI + Docker) ya están implementados. El monitoreo (Final) se construirá sobre estos artefactos.
+
+> **Parcial 2 — atajo:** `docker compose up --build` y abrir la GUI en http://localhost:8501 y la API en http://localhost:8000/docs. Detalle en la [sección 10](#10-parcial-2--despliegue-api--gui--docker).
 
 ---
 
@@ -142,12 +144,73 @@ Pipeline serializado en: models/model.joblib
 
 El detalle por modelo vive en `reports/metrics.json`; la interpretación y por qué la logística ganó están en `reports/informe_tecnico.md` (sección 5.5).
 
-## 8. Próximos pasos (fuera del Parcial 1)
+## 8. Próximos pasos (fuera del Parcial 2)
 
-- **Parcial 2:** envolver el modelo en FastAPI, agregar GUI (Streamlit), pruebas pytest, Dockerfile y docker-compose.
 - **Final:** instrumentar métricas técnicas con Prometheus/Grafana y drift con Evidently.
 
 ## 9. Equipo y créditos
 
 Alumno: Tiago Prelato  
 Materia: Laboratorio de Minería de Datos · ISTEA · Prof. Diego Mosquera.
+
+---
+
+## 10. Parcial 2 — Despliegue (API + GUI + Docker)
+
+Convierte el modelo serializado en un servicio: **API FastAPI** + **GUI Streamlit**,
+empaquetados con **Docker Compose**. Diagrama y decisiones técnicas en
+[`reports/arquitectura_parcial2.md`](reports/arquitectura_parcial2.md).
+
+### 10.a Estructura agregada
+
+```
+api/
+├── schemas.py        # Contrato Pydantic (15 features, Literals, validación)
+├── model_loader.py   # Carga model.joblib una vez + inferencia
+└── main.py           # FastAPI: GET /health, POST /predict
+gui/
+└── app.py            # Streamlit: formulario → API → resultado
+tests/
+├── conftest.py       # Fixtures (TestClient + clientes de ejemplo)
+├── test_api.py       # Pruebas de endpoints y validación
+└── test_schemas.py   # Pruebas de contratos Pydantic
+Dockerfile.api · Dockerfile.gui · docker-compose.yml
+requirements-api.txt · requirements-gui.txt
+```
+
+### 10.b Levantar todo con Docker (camino recomendado)
+
+```powershell
+docker compose up --build        # construye y levanta API + GUI
+```
+
+- **GUI:** http://localhost:8501
+- **API (Swagger):** http://localhost:8000/docs
+- **Health:** http://localhost:8000/health
+
+Para detener: `docker compose down`.
+
+### 10.c Levantar sin Docker (desarrollo local)
+
+```powershell
+# Terminal 1 — API
+uvicorn api.main:app --reload --port 8000
+
+# Terminal 2 — GUI (apunta a la API local por defecto)
+streamlit run gui/app.py
+```
+
+### 10.d Probar la API con curl / Postman
+
+```powershell
+curl -X POST http://localhost:8000/predict ^
+  -H "Content-Type: application/json" ^
+  -d "{\"cliente\":{\"tenure_months\":5,\"monthly_charge\":70.5,\"total_charges\":352.5,\"support_tickets\":4,\"late_payments\":2,\"avg_monthly_usage_gb\":90.0,\"num_products\":1,\"customer_age\":28,\"contract_type\":\"mensual\",\"payment_method\":\"efectivo\",\"internet_service\":\"fibra\",\"region\":\"centro\",\"has_streaming\":1,\"has_security_pack\":0,\"is_promo\":1}}"
+# → {"churn":1,"probability":0.8993,"threshold":0.5,"risk_band":"alto","model_version":"1"}
+```
+
+### 10.e Ejecutar las pruebas
+
+```powershell
+python -m pytest tests/ -q        # 16 passed
+```
