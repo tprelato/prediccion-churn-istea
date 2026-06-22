@@ -1,0 +1,26 @@
+# Imagen del servicio de inferencia (FastAPI + modelo serializado).
+FROM python:3.11-slim
+
+WORKDIR /app
+
+# Dependencias primero (mejor cacheo de capas).
+COPY requirements-api.txt .
+RUN pip install --no-cache-dir -r requirements-api.txt
+
+# Código de la API y el artefacto del modelo (copiado en la imagen, no montado
+# por volumen: evita problemas de lock/permisos con OneDrive en Windows y hace
+# la imagen autocontenida y reproducible).
+COPY api/ ./api/
+COPY models/model.joblib ./models/model.joblib
+
+ENV MODEL_PATH=/app/models/model.joblib \
+    MODEL_VERSION=1 \
+    PYTHONUNBUFFERED=1
+
+EXPOSE 8000
+
+# Healthcheck sin dependencias extra (urllib de la stdlib).
+HEALTHCHECK --interval=15s --timeout=5s --start-period=10s --retries=3 \
+    CMD python -c "import urllib.request,sys; sys.exit(0 if urllib.request.urlopen('http://localhost:8000/health').status==200 else 1)"
+
+CMD ["uvicorn", "api.main:app", "--host", "0.0.0.0", "--port", "8000"]

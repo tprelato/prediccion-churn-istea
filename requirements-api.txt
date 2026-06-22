@@ -1,0 +1,10 @@
+# Dependencias del servicio de inferencia (FastAPI).
+# scikit-learn FIJADO a 1.5.2: debe coincidir con la versión usada al entrenar
+# para des-serializar model.joblib sin warnings ni errores de incompatibilidad.
+fastapi==0.115.6
+uvicorn[standard]==0.32.1
+pydantic==2.10.4
+scikit-learn==1.5.2
+pandas==2.2.3
+numpy==1.26.4
+joblib==1.5.3

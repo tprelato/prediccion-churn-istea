@@ -16,3 +16,11 @@ dependencies:
   - pip:
       - mlflow==2.18.0
       - dvc==3.55.2
+      # --- Parcial 2: serving (API + GUI) ---
+      - fastapi==0.115.6
+      - uvicorn[standard]==0.32.1
+      - streamlit==1.40.2
+      - requests==2.32.3
+      # --- Parcial 2: pruebas ---
+      - pytest==8.3.*
+      - httpx==0.28.*

@@ -1,0 +1,4 @@
+# Dependencias de la GUI (Streamlit). No necesita el modelo ni scikit-learn:
+# solo arma el formulario y consume la API por HTTP.
+streamlit==1.40.2
+requests==2.32.3

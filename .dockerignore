@@ -1,0 +1,11 @@
+.venv/
+.git/
+mlruns/
+notebooks/
+reports/figures/
+tests/
+data/
+*.pyc
+__pycache__/
+.dvc/
+.pytest_cache/
