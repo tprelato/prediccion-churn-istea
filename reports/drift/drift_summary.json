@@ -1,0 +1,54 @@
+{
+  "baseline": {
+    "columnas_con_drift": [],
+    "n_columnas": 15,
+    "n_drifteadas": 0.0,
+    "proporcion_drifteada": 0.0,
+    "scores": {
+      "tenure_months": 0.024046169702902735,
+      "monthly_charge": 0.02620478766769905,
+      "total_charges": 0.024387553478057333,
+      "avg_monthly_usage_gb": 0.026649029952634958,
+      "customer_age": 0.03435539951564609,
+      "support_tickets": 0.014363302066712323,
+      "late_payments": 0.020442577264910635,
+      "contract_type": 0.015239882501736959,
+      "payment_method": 0.0135478385556833,
+      "internet_service": 0.013474886766010594,
+      "has_streaming": 0.005017872291970819,
+      "has_security_pack": 0.008835313662503749,
+      "num_products": 0.011954731633596593,
+      "region": 0.0155221068950787,
+      "is_promo": 0.0032401067606158134
+    }
+  },
+  "simulado": {
+    "columnas_con_drift": [
+      "tenure_months",
+      "monthly_charge",
+      "total_charges",
+      "support_tickets",
+      "contract_type"
+    ],
+    "n_columnas": 15,
+    "n_drifteadas": 5.0,
+    "proporcion_drifteada": 0.3333333333333333,
+    "scores": {
+      "tenure_months": 0.7058299451190777,
+      "monthly_charge": 0.910187113795087,
+      "total_charges": 0.36848037805552414,
+      "avg_monthly_usage_gb": 0.026649029952634958,
+      "customer_age": 0.03435539951564609,
+      "support_tickets": 0.13440373694460753,
+      "late_payments": 0.020442577264910635,
+      "contract_type": 0.11555454113115754,
+      "payment_method": 0.0135478385556833,
+      "internet_service": 0.013474886766010594,
+      "has_streaming": 0.005017872291970819,
+      "has_security_pack": 0.008835313662503749,
+      "num_products": 0.011954731633596593,
+      "region": 0.0155221068950787,
+      "is_promo": 0.0032401067606158134
+    }
+  }
+}
