@@ -24,3 +24,7 @@ dependencies:
       # --- Parcial 2: pruebas ---
       - pytest==8.3.*
       - httpx==0.28.*
+      # --- Final: observabilidad y monitoreo de datos ---
+      - prometheus-fastapi-instrumentator==7.0.0
+      - prometheus-client==0.21.1
+      - evidently>=0.7,<0.8

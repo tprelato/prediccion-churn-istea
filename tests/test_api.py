@@ -80,3 +80,17 @@ def test_predict_valor_negativo_devuelve_422(client, cliente_churner):
     bad["monthly_charge"] = -10  # viola ge=0
     r = client.post("/predict", json={"cliente": bad})
     assert r.status_code == 422
+
+
+def test_metrics_expone_prometheus(client, cliente_churner):
+    """/metrics expone métricas técnicas y de negocio para Prometheus (Final)."""
+    client.post("/predict", json={"cliente": cliente_churner})
+    r = client.get("/metrics")
+    assert r.status_code == 200
+    body = r.text
+    # Métricas HTTP del instrumentator.
+    assert "http_requests_total" in body
+    assert "http_request_duration_seconds" in body
+    # Métricas de negocio del modelo.
+    assert "churn_predictions_total" in body
+    assert "churn_prediction_probability" in body

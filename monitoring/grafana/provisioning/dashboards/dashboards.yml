@@ -1,0 +1,14 @@
+# Provisioning de dashboards: Grafana carga automáticamente todos los JSON
+# montados en /var/lib/grafana/dashboards al arrancar.
+apiVersion: 1
+
+providers:
+  - name: "churn-dashboards"
+    orgId: 1
+    folder: ""
+    type: file
+    disableDeletion: false
+    updateIntervalSeconds: 30
+    allowUiUpdates: true
+    options:
+      path: /var/lib/grafana/dashboards

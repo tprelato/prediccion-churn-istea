@@ -2,9 +2,9 @@
 
 Proyecto académico del Laboratorio de Minería de Datos (ISTEA). Implementa el ciclo de **entrenamiento de un modelo de clasificación binaria** para predecir el abandono voluntario de clientes de AndesLink Servicios Digitales S.A., con prácticas de MLOps locales (entornos reproducibles, tracking de experimentos con MLflow, versionado de pipeline con DVC, artefacto serializado listo para servir).
 
-> El **Primer Parcial** (entrenamiento) y el **Segundo Parcial** (despliegue: API + GUI + Docker) ya están implementados. El monitoreo (Final) se construirá sobre estos artefactos.
+> El **Primer Parcial** (entrenamiento), el **Segundo Parcial** (despliegue: API + GUI + Docker) y el **Final** (monitoreo técnico con Prometheus/Grafana + drift con Evidently) están implementados.
 
-> **Parcial 2 — atajo:** `docker compose up --build` y abrir la GUI en http://localhost:8501 y la API en http://localhost:8000/docs. Detalle en la [sección 10](#10-parcial-2--despliegue-api--gui--docker).
+> **Atajo:** `docker compose up --build` levanta los 4 servicios: GUI en http://localhost:8501, API en http://localhost:8000/docs, Prometheus en http://localhost:9090 y Grafana en http://localhost:3300 (admin/admin). Detalle del despliegue en la [sección 10](#10-parcial-2--despliegue-api--gui--docker) y del monitoreo en la [sección 11](#11-final--monitoreo-y-observabilidad).
 
 ---
 
@@ -144,9 +144,12 @@ Pipeline serializado en: models/model.joblib
 
 El detalle por modelo vive en `reports/metrics.json`; la interpretación y por qué la logística ganó están en `reports/informe_tecnico.md` (sección 5.5).
 
-## 8. Próximos pasos (fuera del Parcial 2)
+## 8. Entregables del Final
 
-- **Final:** instrumentar métricas técnicas con Prometheus/Grafana y drift con Evidently.
+- **Documento técnico final:** [`reports/documento_final.md`](reports/documento_final.md) — arquitectura, flujo de observabilidad, hallazgos y criterio de operación.
+- **Presentación:** `reports/presentacion_final.pptx` (12 diapositivas con la evidencia real).
+- **Evidencia visual:** `reports/figures/final/` (GUI, Swagger, Prometheus, Grafana, Evidently).
+- **Video de defensa (≤ 20 min):** se entrega por separado junto con la presentación.
 
 ## 9. Equipo y créditos
 
@@ -212,5 +215,67 @@ curl -X POST http://localhost:8000/predict ^
 ### 10.e Ejecutar las pruebas
 
 ```powershell
-python -m pytest tests/ -q        # 16 passed
+python -m pytest tests/ -q        # 18 passed
 ```
+
+---
+
+## 11. Final — Monitoreo y observabilidad
+
+Incorpora la capa de observabilidad de la Entrega 3: **métricas técnicas**
+(Prometheus + Grafana) y **monitoreo de datos/drift** (Evidently), sin romper
+el flujo existente.
+
+### 11.a Estructura agregada
+
+```
+monitoring/
+├── prometheus/
+│   └── prometheus.yml                    # Scrape de la API cada 10s
+└── grafana/
+    ├── provisioning/
+    │   ├── datasources/datasource.yml    # Datasource Prometheus provisionado
+    │   └── dashboards/dashboards.yml     # Carga automática de dashboards
+    └── dashboards/churn_api.json         # Dashboard "Churn API · Monitoreo Técnico"
+scripts/
+├── drift_report.py       # Reportes Evidently (baseline + drift simulado)
+└── generate_traffic.py   # Tráfico sintético para poblar el dashboard
+reports/drift/            # Salidas HTML + JSON del monitoreo de datos
+```
+
+### 11.b Métricas técnicas (Prometheus + Grafana)
+
+La API expone `/metrics` vía `prometheus-fastapi-instrumentator`:
+
+- **HTTP:** `http_requests_total` (por endpoint y status), `http_request_duration_seconds` (latencia).
+- **Negocio:** `churn_predictions_total{result,risk_band}` y `churn_prediction_probability` (histograma de probabilidades). Un corrimiento sostenido de estas señales es indicio temprano de drift.
+
+```powershell
+docker compose up --build              # levanta api + gui + prometheus + grafana
+python -m scripts.generate_traffic     # genera tráfico para ver el dashboard vivo
+```
+
+- **Prometheus:** http://localhost:9090 (Status → Targets debe mostrar `churn-api` UP)
+- **Grafana:** http://localhost:3300 (admin/admin) → dashboard *Churn API · Monitoreo Técnico* ya provisionado (requests/s, latencia p50/p95, tasa de error, mix de predicciones).
+
+### 11.c Monitoreo de datos/drift (Evidently)
+
+```powershell
+python -m scripts.drift_report
+```
+
+Genera en `reports/drift/` dos reportes HTML y un resumen JSON:
+
+- `drift_report_baseline.html` — control: muestra del mismo dataset, **sin drift esperado** (valida que la herramienta no marque falsos positivos).
+- `drift_report_simulado.html` — lote de producción simulado con perturbaciones realistas (suba de tarifas 25%, base más nueva, más tickets, migración a contratos mensuales) → **drift detectado** en esas columnas.
+
+### 11.d Señales y acciones correctivas (criterio de operación)
+
+| Señal | Umbral orientativo | Acción |
+|---|---|---|
+| Proporción de columnas con drift (Evidently) | > 0.3 sostenido | Evaluar retraining con datos recientes |
+| Drift en features de alta importancia (tenure, contract_type) | detectado | Priorizar retraining aunque el share global sea bajo |
+| Probabilidad media predicha (Grafana) | corrimiento sostenido vs. histórico | Revisar calidad de datos aguas arriba |
+| Tasa de error HTTP | > 5% | Revisar API / contrato de entrada (¿cambió el cliente?) |
+| Latencia p95 de /predict | > 1s sostenido | Revisar recursos del contenedor / carga |
+| `up{job="churn-api"} == 0` | inmediato | Reiniciar servicio, revisar logs del contenedor |

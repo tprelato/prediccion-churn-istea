@@ -1,4 +1,5 @@
-# Orquestación local del Parcial 2: API de inferencia + GUI.
+# Orquestación local: API de inferencia + GUI (Parcial 2)
+#                     + Prometheus + Grafana (Final: monitoreo técnico).
 # Levantar con:  docker compose up --build
 services:
   api:
@@ -32,3 +33,43 @@ services:
       api:
         condition: service_healthy
     restart: unless-stopped
+
+  # --- Monitoreo técnico (Final) -------------------------------------------
+  prometheus:
+    image: prom/prometheus:v2.53.0
+    container_name: churn-prometheus
+    command:
+      - "--config.file=/etc/prometheus/prometheus.yml"
+      - "--storage.tsdb.retention.time=7d"
+    volumes:
+      - ./monitoring/prometheus/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - prometheus-data:/prometheus
+    ports:
+      - "9090:9090"
+    depends_on:
+      api:
+        condition: service_healthy
+    restart: unless-stopped
+
+  grafana:
+    image: grafana/grafana:11.1.0
+    container_name: churn-grafana
+    environment:
+      # Credenciales fijas para entorno académico local (no producción real).
+      GF_SECURITY_ADMIN_USER: admin
+      GF_SECURITY_ADMIN_PASSWORD: admin
+      GF_USERS_ALLOW_SIGN_UP: "false"
+    volumes:
+      - ./monitoring/grafana/provisioning:/etc/grafana/provisioning:ro
+      - ./monitoring/grafana/dashboards:/var/lib/grafana/dashboards:ro
+      - grafana-data:/var/lib/grafana
+    ports:
+      # 3300 en el host para no chocar con dev servers típicos en 3000/3001.
+      - "3300:3000"
+    depends_on:
+      - prometheus
+    restart: unless-stopped
+
+volumes:
+  prometheus-data:
+  grafana-data:
